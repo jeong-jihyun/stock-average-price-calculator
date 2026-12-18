@@ -80,7 +80,7 @@ export function StockDetail({ view, onBack, onCalc }: { view: StockView; onBack:
           }}
         >
           <Field
-            label="직접 입력한 현재가"
+            label={stock.priceSource === 'AUTO' ? '현재가 (전일 종가 자동)' : '현재가 (직접 입력)'}
             numeric
             suffix="원"
             value={priceText}
