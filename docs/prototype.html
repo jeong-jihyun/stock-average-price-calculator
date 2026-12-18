@@ -1,25 +1,73 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>주식 평단가·추가 매수 계산기 · 프로토타입</title>
+<title>주식 평단가 계산기 · 모바일 프로토타입</title>
 <style>
-:root{--p:#C2410C;--ink:#0F172A;--muted:#64748B;--border:#E2E8F0;--bg:#F8FAFC}
-*{box-sizing:border-box}body{margin:0;font-family:Pretendard,system-ui,sans-serif;background:#e5e7eb;color:var(--ink)}
-.phone{max-width:390px;min-height:100vh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column}
-header{padding:16px;border-bottom:1px solid var(--border);background:#fff}header b{color:var(--p)}
-header small{display:block;color:var(--muted);margin-top:4px}
-main{flex:1;padding:16px}.screen{display:none}.screen.on{display:block}
-h2{font-size:20px;margin:4px 0 12px}
-.row{background:#fff;border:1px solid var(--border);border-radius:16px;padding:12px 16px;margin-bottom:8px;font-size:15px}
-.cta{width:100%;height:44px;border:0;border-radius:10px;background:var(--p);color:#fff;font-size:15px;font-weight:700;margin-top:8px}
-nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);background:#fff;position:sticky;bottom:0}
-.tab{height:52px;border:0;background:none;color:var(--muted);font-size:13px}.tab.on{color:var(--p);font-weight:700}
-.note{font-size:12px;color:var(--muted);text-align:center;padding:8px}
-</style></head><body><div class="phone">
-<header><b>주식 평단가·추가 매수 계산기</b><small>PRJ-0470 · 모바일 프로토타입(예시 데이터)</small></header>
-<main><section class="screen on" data-i="0"><h2>종목 목록</h2><div class="row">예시전자 · 30주 · 평단 9,000원 · -4.4%</div><div class="row">예시바이오 · 12주 · 평단 31,500원 · +6.2%</div><div class="row">현재가 직접 입력</div><button class="cta" data-next="1">종목 추가</button></section><section class="screen" data-i="1"><h2>종목 상세</h2><div class="row">보유 30주 · 평단 9,000원</div><div class="row">매입금액 270,000원</div><div class="row">현재가 8,600원 → -12,000원</div><button class="cta" data-next="2">시뮬레이션</button></section><section class="screen" data-i="2"><h2>시뮬레이션</h2><div class="row">7,000원 × 20주 추가</div><div class="row">평단 9,000 → 8,200원</div><div class="row">필요 금액 140,000원</div><button class="cta" data-next="3">목표 평단</button></section><section class="screen" data-i="3"><h2>목표 평단</h2><div class="row">목표 8,000원 · 매수가 7,000원</div><div class="row">필요 30주 · 210,000원</div><div class="row">※ 계산 도구이며 투자 권유가 아닙니다</div><button class="cta" data-next="0">시뮬레이션에 적용</button></section><p class="note">데이터는 이 기기에서만 처리됩니다 · 예시 화면</p></main>
-<nav><button class="tab on" data-i="0">종목 목록</button><button class="tab" data-i="1">종목 상세</button><button class="tab" data-i="2">시뮬레이션</button><button class="tab" data-i="3">목표 평단</button></nav></div>
+:root{--navy:#17324D;--green:#16835D;--red:#C44747;--bg:#F4F7FA;--surface:#fff;--ink:#17212B;--muted:#687786;--line:#E1E7ED;--blue:#2F6FED}
+*{box-sizing:border-box}body{margin:0;background:#E8EDF2;color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;font-size:14px}
+.app{width:min(100%,430px);min-height:100vh;margin:auto;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 8px 36px #10243818}
+header{padding:20px 18px 15px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{font-size:17px;font-weight:800;color:var(--navy);letter-spacing:-.4px}.sub{font-size:11px;color:var(--muted);margin-top:5px}
+main{padding:18px 16px 90px;flex:1}.screen{display:none}.screen.active{display:block}
+.eyebrow{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px}.heading{font-size:22px;font-weight:800;letter-spacing:-.7px;margin:5px 0 15px;color:var(--navy)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:12px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.metric strong{font-size:19px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.positive{color:var(--green)}.negative{color:var(--red)}
+.stock{display:flex;align-items:center;justify-content:space-between;gap:10px}.stock+ .stock{border-top:1px solid var(--line);padding-top:13px;margin-top:13px}.ticker{font-weight:750;font-size:15px}.detail{font-size:11px;color:var(--muted);margin-top:5px}.right{text-align:right;font-variant-numeric:tabular-nums}.right strong{display:block;font-size:15px}.pill{display:inline-block;border-radius:99px;padding:4px 8px;background:#EEF3F7;color:var(--navy);font-size:10px;font-weight:700}
+button{font:inherit;cursor:pointer}.primary{width:100%;border:0;border-radius:11px;background:var(--navy);color:white;font-weight:750;height:48px;margin-top:12px}.secondary{border:1px solid var(--line);background:white;color:var(--navy);border-radius:10px;padding:10px 12px;font-weight:700}
+.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:#405160}.field input{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:white;color:var(--ink);font:inherit;font-variant-numeric:tabular-nums}.field input:focus{outline:2px solid #2F6FED55;border-color:var(--blue)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.result{background:#F0F5F8;border-radius:12px;padding:14px;margin-top:14px}.result small{color:var(--muted);display:block;margin-bottom:6px}.result strong{font-size:22px;color:var(--navy);font-variant-numeric:tabular-nums}.result p{font-size:12px;color:var(--muted);margin:7px 0 0;line-height:1.5}
+.note{font-size:11px;line-height:1.6;color:var(--muted);margin:14px 2px}.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,430px);height:68px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tab{border:0;background:white;color:var(--muted);font-size:11px;font-weight:650}.tab.active{color:var(--navy)}.tab span{display:block;font-size:18px;margin-bottom:3px}
+.section-title{font-size:14px;font-weight:800;color:var(--navy);margin:2px 0 12px}.rule{height:1px;background:var(--line);margin:14px 0}
+@media(min-width:700px){body{padding:24px 0}.app{border-radius:22px;min-height:850px;overflow:hidden}.tabbar{position:absolute;bottom:24px;border-radius:0 0 22px 22px}}
+</style></head>
+<body><div class="app">
+<header><div class="brand">평단노트 <span class="pill">PRJ-0470</span></div><div class="sub">내가 입력한 거래로 계산하는 주식 기록 도구</div></header>
+<main>
+<section class="screen active" id="s0">
+<div class="eyebrow">PORTFOLIO</div><div class="heading">내 종목</div>
+<div class="card summary"><div class="metric"><small>보유 종목</small><strong>02 <span class="muted" style="font-size:12px">개</span></strong></div><div class="metric"><small>총 매입원가</small><strong>585,000원</strong></div><div class="metric"><small>평가손익</small><strong class="negative">−12,000원</strong></div><div class="metric"><small>손익률</small><strong class="negative">−2.05%</strong></div></div>
+<div class="section-title">보유 종목</div>
+<div class="card">
+<div class="stock"><div><div class="ticker">예시전자</div><div class="detail">30주 보유 · 평단 9,000원</div></div><div class="right"><strong class="negative">−12,000원</strong><span class="detail">현재가 8,600원</span></div></div>
+<div class="stock"><div><div class="ticker">예시바이오</div><div class="detail">10주 보유 · 평단 31,500원</div></div><div class="right"><strong class="positive">+4,000원</strong><span class="detail">현재가 31,900원</span></div></div>
+<button class="primary" onclick="show(1)">추가 매수 계산하기</button>
+</div>
+<p class="note">현재가는 사용자가 직접 입력한 예시 값입니다. 실제 시세와 연동되지 않습니다.</p>
+</section>
+<section class="screen" id="s1">
+<div class="eyebrow">BUY SIMULATOR</div><div class="heading">추가 매수 계산</div>
+<div class="card"><div class="section-title">현재 보유 정보 · 예시전자</div><div class="summary"><div class="metric"><small>보유 수량</small><strong>30주</strong></div><div class="metric"><small>현재 평단</small><strong>9,000원</strong></div><div class="metric"><small>잔여 취득원가</small><strong>270,000원</strong></div><div class="metric"><small>계산 방식</small><strong style="font-size:14px">이동평균법</strong></div></div></div>
+<div class="card"><div class="section-title">추가 매수 조건</div>
+<div class="grid2"><div class="field"><label for="buyPrice">예정 매수가 (원)</label><input id="buyPrice" type="number" min="1" value="7000"></div><div class="field"><label for="buyQty">추가 수량 (주)</label><input id="buyQty" type="number" min="1" value="20"></div></div>
+<div class="field"><label for="buyFee">예상 매수 수수료 (원)</label><input id="buyFee" type="number" min="0" value="0"></div>
+<div class="result"><small>추가 매수 후 예상 평단</small><strong id="newAvg">8,200원</strong><p id="buySummary">총 50주 · 추가 필요금액 140,000원 · 평단 800원 하락</p></div>
+<button class="secondary" style="width:100%;margin-top:12px" onclick="resetBuy()">예시값으로 초기화</button>
+</div>
+<div class="card"><div class="section-title">목표 평단 역산</div>
+<div class="grid2"><div class="field"><label for="targetAvg">목표 평단 (원)</label><input id="targetAvg" type="number" min="1" value="8000"></div><div class="field"><label for="targetPrice">예정 매수가 (원)</label><input id="targetPrice" type="number" min="1" value="7000"></div></div>
+<div class="result"><small>필요 추가 수량</small><strong id="targetQty">30주</strong><p id="targetSummary">예상 매수금액 210,000원 · 계산 예시이며 실제 체결 결과가 아닙니다.</p></div>
+</div>
+<p class="note">시뮬레이션은 실제 거래내역을 변경하지 않습니다. 수수료를 입력하면 취득원가에 포함해 계산합니다.</p>
+</section>
+<section class="screen" id="s2">
+<div class="eyebrow">DATA & RULES</div><div class="heading">기록과 계산 기준</div>
+<div class="card"><div class="section-title">거래 원칙</div>
+<div class="metric"><small>매수</small><strong style="font-size:14px">매수금액 + 매수 수수료</strong></div><div class="detail">수수료를 취득원가에 포함합니다.</div><div class="rule"></div>
+<div class="metric"><small>매도</small><strong style="font-size:14px">순매도대금 − 배분 취득원가</strong></div><div class="detail">이동평균 평단으로 원가를 배분하고 매도 수수료는 실현손익에서 차감합니다.</div><div class="rule"></div>
+<div class="metric"><small>평가손익</small><strong style="font-size:14px">현재가 × 보유수량 − 잔여 취득원가</strong></div><div class="detail">현재가는 직접 입력하며 미입력 시 평가손익을 계산하지 않습니다.</div></div>
+<div class="card"><div class="section-title">데이터 보관</div><p class="detail" style="font-size:13px;line-height:1.7">실제 서비스는 브라우저 기기 내 저장을 기본으로 설계합니다. 브라우저 데이터 삭제나 기기 변경에 대비해 JSON 백업·복원 기능이 필요합니다. 이 프로토타입에는 실제 저장·내보내기 기능이 연결되어 있지 않습니다.</p></div>
+<p class="note">입력값 기준 계산 결과이며 투자 권유 또는 세금 신고용 계산이 아닙니다.</p>
+</section>
+</main>
+<nav class="tabbar" aria-label="주요 메뉴"><button class="tab active" data-tab="0" onclick="show(0)"><span>▦</span>종목</button><button class="tab" data-tab="1" onclick="show(1)"><span>⌁</span>계산</button><button class="tab" data-tab="2" onclick="show(2)"><span>☷</span>데이터</button></nav>
+</div>
 <script>
-function go(i){document.querySelectorAll('.screen,.tab').forEach(e=>e.classList.toggle('on',e.dataset.i==String(i)))}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.i));
-document.querySelectorAll('.cta').forEach(b=>b.onclick=()=>go(b.dataset.next));
+function won(n){return Math.round(n).toLocaleString('ko-KR')+'원'}
+function show(i){document.querySelectorAll('.screen').forEach(function(e,j){e.classList.toggle('active',j===i)});document.querySelectorAll('.tab').forEach(function(e,j){e.classList.toggle('active',j===i)});window.scrollTo(0,0)}
+function calcBuy(){var p=Number(document.getElementById('buyPrice').value),q=Number(document.getElementById('buyQty').value),f=Number(document.getElementById('buyFee').value);var avg=(270000+p*q+f)/(30+q);document.getElementById('newAvg').textContent=Number.isFinite(avg)&&q>0&&p>0?won(avg):'입력값 확인';document.getElementById('buySummary').textContent=q>0&&p>0&&f>=0?'총 '+(30+q)+'주 · 추가 필요금액 '+won(p*q+f)+' · 평단 '+won(9000-avg)+' 변화':'가격·수량·수수료를 올바르게 입력해 주세요.'}
+function calcTarget(){var t=Number(document.getElementById('targetAvg').value),p=Number(document.getElementById('targetPrice').value);var el=document.getElementById('targetQty'),sm=document.getElementById('targetSummary');if(!(t>0&&p>0)){el.textContent='입력 확인';sm.textContent='목표 평단과 예정 매수가를 입력해 주세요.';return}if(p===t||!(t>Math.min(9000,p)&&t<Math.max(9000,p))){el.textContent='계산 불가';sm.textContent='목표 평단은 현재 평단 9,000원과 예정 매수가 사이에 있어야 합니다.';return}var x=Math.ceil((270000-t*30)/(t-p));if(!(x>0&&Number.isFinite(x))){el.textContent='계산 불가';sm.textContent='양의 추가 수량으로 목표 평단에 접근할 수 없습니다.';return}var actual=(270000+p*x)/(30+x);el.textContent=x.toLocaleString('ko-KR')+'주';sm.textContent='예상 매수금액 '+won(p*x)+' · 실제 예상 평단 '+won(actual)}
+['buyPrice','buyQty','buyFee'].forEach(function(id){document.getElementById(id).addEventListener('input',calcBuy)});
+['targetAvg','targetPrice'].forEach(function(id){document.getElementById(id).addEventListener('input',calcTarget)});
+function resetBuy(){document.getElementById('buyPrice').value=7000;document.getElementById('buyQty').value=20;document.getElementById('buyFee').value=0;calcBuy()}
+calcBuy();calcTarget();
 </script></body></html>
