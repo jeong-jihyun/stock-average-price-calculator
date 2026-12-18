@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주식 평단가·추가 매수 계산기 · 프로토타입</title>
+<style>
+:root{--p:#C2410C;--ink:#0F172A;--muted:#64748B;--border:#E2E8F0;--bg:#F8FAFC}
+*{box-sizing:border-box}body{margin:0;font-family:Pretendard,system-ui,sans-serif;background:#e5e7eb;color:var(--ink)}
+.phone{max-width:390px;min-height:100vh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column}
+header{padding:16px;border-bottom:1px solid var(--border);background:#fff}header b{color:var(--p)}
+header small{display:block;color:var(--muted);margin-top:4px}
+main{flex:1;padding:16px}.screen{display:none}.screen.on{display:block}
+h2{font-size:20px;margin:4px 0 12px}
+.row{background:#fff;border:1px solid var(--border);border-radius:16px;padding:12px 16px;margin-bottom:8px;font-size:15px}
+.cta{width:100%;height:44px;border:0;border-radius:10px;background:var(--p);color:#fff;font-size:15px;font-weight:700;margin-top:8px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);background:#fff;position:sticky;bottom:0}
+.tab{height:52px;border:0;background:none;color:var(--muted);font-size:13px}.tab.on{color:var(--p);font-weight:700}
+.note{font-size:12px;color:var(--muted);text-align:center;padding:8px}
+</style></head><body><div class="phone">
+<header><b>주식 평단가·추가 매수 계산기</b><small>PRJ-0470 · 모바일 프로토타입(예시 데이터)</small></header>
+<main><section class="screen on" data-i="0"><h2>종목 목록</h2><div class="row">예시전자 · 30주 · 평단 9,000원 · -4.4%</div><div class="row">예시바이오 · 12주 · 평단 31,500원 · +6.2%</div><div class="row">현재가 직접 입력</div><button class="cta" data-next="1">종목 추가</button></section><section class="screen" data-i="1"><h2>종목 상세</h2><div class="row">보유 30주 · 평단 9,000원</div><div class="row">매입금액 270,000원</div><div class="row">현재가 8,600원 → -12,000원</div><button class="cta" data-next="2">시뮬레이션</button></section><section class="screen" data-i="2"><h2>시뮬레이션</h2><div class="row">7,000원 × 20주 추가</div><div class="row">평단 9,000 → 8,200원</div><div class="row">필요 금액 140,000원</div><button class="cta" data-next="3">목표 평단</button></section><section class="screen" data-i="3"><h2>목표 평단</h2><div class="row">목표 8,000원 · 매수가 7,000원</div><div class="row">필요 30주 · 210,000원</div><div class="row">※ 계산 도구이며 투자 권유가 아닙니다</div><button class="cta" data-next="0">시뮬레이션에 적용</button></section><p class="note">데이터는 이 기기에서만 처리됩니다 · 예시 화면</p></main>
+<nav><button class="tab on" data-i="0">종목 목록</button><button class="tab" data-i="1">종목 상세</button><button class="tab" data-i="2">시뮬레이션</button><button class="tab" data-i="3">목표 평단</button></nav></div>
+<script>
+function go(i){document.querySelectorAll('.screen,.tab').forEach(e=>e.classList.toggle('on',e.dataset.i==String(i)))}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.i));
+document.querySelectorAll('.cta').forEach(b=>b.onclick=()=>go(b.dataset.next));
+</script></body></html>
