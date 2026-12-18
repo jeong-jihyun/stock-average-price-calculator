@@ -1,5 +1,5 @@
-import { fail, json } from '../_lib/http';
-import { issueToken, KisError, parseCreds } from '../_lib/kis';
+import { fail, json } from '../_lib/http.js';
+import { issueToken, KisError, parseCreds } from '../_lib/kis.js';
 
 /** POST /api/kis/token { env, appkey, appsecret } → { token, expiresAt } (서버에 저장하지 않음) */
 export async function POST(request: Request): Promise<Response> {

@@ -1,4 +1,4 @@
-import { planSegments } from './kis';
+import { planSegments } from './kis.js';
 
 describe('한투 조회 구간 나누기', () => {
   it('3개월 이내만', () => {

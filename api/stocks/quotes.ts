@@ -1,5 +1,5 @@
-import { DataGoError, getQuote } from '../_lib/datago';
-import { fail, json } from '../_lib/http';
+import { DataGoError, getQuote } from '../_lib/datago.js';
+import { fail, json } from '../_lib/http.js';
 
 /** GET /api/stocks/quotes?codes=005930,000660 — 최대 30종목, 전일 종가 */
 export async function GET(request: Request): Promise<Response> {

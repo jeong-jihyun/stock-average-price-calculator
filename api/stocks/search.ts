@@ -1,5 +1,5 @@
-import { DataGoError, searchListed } from '../_lib/datago';
-import { fail, json } from '../_lib/http';
+import { DataGoError, searchListed } from '../_lib/datago.js';
+import { fail, json } from '../_lib/http.js';
 
 export async function GET(request: Request): Promise<Response> {
   const q = new URL(request.url).searchParams.get('q')?.trim() ?? '';

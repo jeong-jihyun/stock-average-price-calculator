@@ -1,6 +1,6 @@
 // 한국투자증권 Open API 중계 — 조회 전용(토큰 발급, 주식일별주문체결조회)만 허용한다.
 // 주문 등 다른 API는 호출하지 않으며, 앱키·토큰·계좌번호는 저장하거나 로그로 남기지 않는다.
-import { fetchWithTimeout, kstDate, toNum } from './http';
+import { fetchWithTimeout, kstDate, toNum } from './http.js';
 
 export type KisEnv = 'real' | 'demo';
 

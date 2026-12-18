@@ -1,5 +1,5 @@
-import { fail, json, kstDate } from '../_lib/http';
-import { fetchFills, KisError, parseCreds } from '../_lib/kis';
+import { fail, json, kstDate } from '../_lib/http.js';
+import { fetchFills, KisError, parseCreds } from '../_lib/kis.js';
 
 /**
  * POST /api/kis/fills { env, appkey, appsecret, token, account, start, end }

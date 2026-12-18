@@ -1,6 +1,6 @@
 // 공공데이터포털 금융위원회 API (KRX 상장종목정보 · 주식시세정보 · 증권상품(ETF)시세정보)
 // 데이터는 일 1회 갱신되며 기준일자 다음 영업일 오후에 반영된다 (실시간 아님).
-import { fetchWithTimeout, kstDate, toNum } from './http';
+import { fetchWithTimeout, kstDate, toNum } from './http.js';
 
 const BASE = 'https://apis.data.go.kr/1160100/service';
 
