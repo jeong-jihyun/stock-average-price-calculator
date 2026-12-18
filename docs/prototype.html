@@ -25,7 +25,7 @@ button{font:inherit;cursor:pointer}.primary{width:100%;border:0;border-radius:11
 <main>
 <section class="screen active" id="s0">
 <div class="eyebrow">PORTFOLIO</div><div class="heading">내 종목</div>
-<div class="card summary"><div class="metric"><small>보유 종목</small><strong>02 <span class="muted" style="font-size:12px">개</span></strong></div><div class="metric"><small>총 매입원가</small><strong>585,000원</strong></div><div class="metric"><small>평가손익</small><strong class="negative">−12,000원</strong></div><div class="metric"><small>손익률</small><strong class="negative">−2.05%</strong></div></div>
+<div class="card summary"><div class="metric"><small>보유 종목</small><strong>02 <span class="muted" style="font-size:12px">개</span></strong></div><div class="metric"><small>총 매입원가</small><strong>585,000원</strong></div><div class="metric"><small>평가손익</small><strong class="negative">−8,000원</strong></div><div class="metric"><small>손익률</small><strong class="negative">−1.37%</strong></div></div>
 <div class="section-title">보유 종목</div>
 <div class="card">
 <div class="stock"><div><div class="ticker">예시전자</div><div class="detail">30주 보유 · 평단 9,000원</div></div><div class="right"><strong class="negative">−12,000원</strong><span class="detail">현재가 8,600원</span></div></div>
@@ -44,7 +44,7 @@ button{font:inherit;cursor:pointer}.primary{width:100%;border:0;border-radius:11
 <button class="secondary" style="width:100%;margin-top:12px" onclick="resetBuy()">예시값으로 초기화</button>
 </div>
 <div class="card"><div class="section-title">목표 평단 역산</div>
-<div class="grid2"><div class="field"><label for="targetAvg">목표 평단 (원)</label><input id="targetAvg" type="number" min="1" value="8000"></div><div class="field"><label for="targetPrice">예정 매수가 (원)</label><input id="targetPrice" type="number" min="1" value="7000"></div></div>
+<div class="grid2"><div class="field"><label for="targetAvg">목표 평단 (원)</label><input id="targetAvg" type="number" min="1" value="8000"></div><div class="field"><label for="targetPrice">예정 매수가 (원)</label><input id="targetPrice" type="number" min="1" value="7000"></div></div><div class="field"><label for="targetFee">예상 매수 수수료 (원)</label><input id="targetFee" type="number" min="0" value="0"></div>
 <div class="result"><small>필요 추가 수량</small><strong id="targetQty">30주</strong><p id="targetSummary">예상 매수금액 210,000원 · 계산 예시이며 실제 체결 결과가 아닙니다.</p></div>
 </div>
 <p class="note">시뮬레이션은 실제 거래내역을 변경하지 않습니다. 수수료를 입력하면 취득원가에 포함해 계산합니다.</p>
@@ -65,9 +65,9 @@ button{font:inherit;cursor:pointer}.primary{width:100%;border:0;border-radius:11
 function won(n){return Math.round(n).toLocaleString('ko-KR')+'원'}
 function show(i){document.querySelectorAll('.screen').forEach(function(e,j){e.classList.toggle('active',j===i)});document.querySelectorAll('.tab').forEach(function(e,j){e.classList.toggle('active',j===i)});window.scrollTo(0,0)}
 function calcBuy(){var p=Number(document.getElementById('buyPrice').value),q=Number(document.getElementById('buyQty').value),f=Number(document.getElementById('buyFee').value);var avg=(270000+p*q+f)/(30+q);document.getElementById('newAvg').textContent=Number.isFinite(avg)&&q>0&&p>0?won(avg):'입력값 확인';document.getElementById('buySummary').textContent=q>0&&p>0&&f>=0?'총 '+(30+q)+'주 · 추가 필요금액 '+won(p*q+f)+' · 평단 '+won(9000-avg)+' 변화':'가격·수량·수수료를 올바르게 입력해 주세요.'}
-function calcTarget(){var t=Number(document.getElementById('targetAvg').value),p=Number(document.getElementById('targetPrice').value);var el=document.getElementById('targetQty'),sm=document.getElementById('targetSummary');if(!(t>0&&p>0)){el.textContent='입력 확인';sm.textContent='목표 평단과 예정 매수가를 입력해 주세요.';return}if(p===t||!(t>Math.min(9000,p)&&t<Math.max(9000,p))){el.textContent='계산 불가';sm.textContent='목표 평단은 현재 평단 9,000원과 예정 매수가 사이에 있어야 합니다.';return}var x=Math.ceil((270000-t*30)/(t-p));if(!(x>0&&Number.isFinite(x))){el.textContent='계산 불가';sm.textContent='양의 추가 수량으로 목표 평단에 접근할 수 없습니다.';return}var actual=(270000+p*x)/(30+x);el.textContent=x.toLocaleString('ko-KR')+'주';sm.textContent='예상 매수금액 '+won(p*x)+' · 실제 예상 평단 '+won(actual)}
+function calcTarget(){var t=Number(document.getElementById('targetAvg').value),p=Number(document.getElementById('targetPrice').value),fee=Number(document.getElementById('targetFee').value);var el=document.getElementById('targetQty'),sm=document.getElementById('targetSummary');if(!(t>0&&p>0&&fee>=0)){el.textContent='입력 확인';sm.textContent='목표 평단과 예정 매수가를 입력해 주세요.';return}if(p===t||!(t>Math.min(9000,p)&&t<Math.max(9000,p))){el.textContent='계산 불가';sm.textContent='목표 평단은 현재 평단 9,000원과 예정 매수가 사이에 있어야 합니다.';return}var x=Math.ceil((270000+fee-t*30)/(t-p));if(!(x>0&&Number.isFinite(x))){el.textContent='계산 불가';sm.textContent='양의 추가 수량으로 목표 평단에 접근할 수 없습니다.';return}var actual=(270000+p*x+fee)/(30+x);el.textContent=x.toLocaleString('ko-KR')+'주';sm.textContent='예상 매수금액 '+won(p*x)+' · 실제 예상 평단 '+won(actual)}
 ['buyPrice','buyQty','buyFee'].forEach(function(id){document.getElementById(id).addEventListener('input',calcBuy)});
-['targetAvg','targetPrice'].forEach(function(id){document.getElementById(id).addEventListener('input',calcTarget)});
+['targetAvg','targetPrice','targetFee'].forEach(function(id){document.getElementById(id).addEventListener('input',calcTarget)});
 function resetBuy(){document.getElementById('buyPrice').value=7000;document.getElementById('buyQty').value=20;document.getElementById('buyFee').value=0;calcBuy()}
 calcBuy();calcTarget();
 </script></body></html>
