@@ -1,20 +1,23 @@
 /* 디자인 시스템 v1.1 토큰 */
 :root {
-  --navy: #17324d;
-  --positive: #16835d;
-  --negative: #c44747;
-  --bg: #f4f7fa;
+  /* 증권사 앱 스타일: 흰 카드 + 큰 숫자 + 파랑 포인트, 국내식 손익색 */
+  --navy: #191f28; /* 제목·강조 글자 */
+  --primary: #1b64da; /* 주요 버튼·선택 */
+  --positive: #d7263d; /* 이익(상승) = 빨강 */
+  --negative: #1b64da; /* 손실(하락) = 파랑 */
+  --danger: #c41e33; /* 오류·삭제 */
+  --bg: #f2f4f6;
   --surface: #ffffff;
-  --text: #17212b;
-  --muted: #566574;
-  --border: #e1e7ed;
-  --focus: #2f6fed;
-  --soft: #eef3f7;
+  --text: #191f28;
+  --muted: #5b6470;
+  --border: #e5e8eb;
+  --focus: #1b64da;
+  --soft: #eef3fd;
 
   --space-page: 16px;
   --space-card: 12px;
-  --radius: 14px;
-  --radius-sm: 10px;
+  --radius: 20px;
+  --radius-sm: 12px;
   --h-btn: 44px;
   --h-input: 48px;
   --tabbar-h: 64px;
@@ -96,13 +99,13 @@ button { font: inherit; cursor: pointer; }
 .rule-item p { margin: 0; font-size: 12px; line-height: 18px; color: var(--muted); }
 .badge { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 99px; font-size: 12px; font-weight: 700; flex-shrink: 0; }
 .badge.ok { background: #e7f4ee; color: var(--positive); }
-.badge.fail { background: #fbecec; color: var(--negative); }
+.badge.fail { background: #fbecec; color: var(--danger); }
 .checks { list-style: none; margin: 12px 0 0; padding: 0; }
 .checks li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
 .check-label { font-size: 13px; color: var(--text); min-width: 0; }
 .check-value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
 .check-value.ok { color: var(--navy); }
-.check-value.fail { color: var(--negative); }
+.check-value.fail { color: var(--danger); }
 
 /* ── PC (960px~) : 좌측 메뉴 ── */
 @media (min-width: 960px) {
@@ -125,9 +128,9 @@ button { font: inherit; cursor: pointer; }
 /* ── 2단계: 목록·상세·폼 ── */
 .head-row { align-items: flex-start; }
 .btn.compact { min-height: 40px; height: 40px; padding: 0 12px; font-size: 14px; flex-shrink: 0; margin-top: 14px; }
-.btn.danger { background: var(--negative); color: #fff; }
-.btn.ghost-danger { background: none; color: var(--negative); margin-right: auto; padding: 0 8px; }
-.btn.text-danger { background: none; color: var(--negative); width: 100%; margin-top: 4px; font-weight: 600; }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn.ghost-danger { background: none; color: var(--danger); margin-right: auto; padding: 0 8px; }
+.btn.text-danger { background: none; color: var(--danger); width: 100%; margin-top: 4px; font-weight: 600; }
 .note { font-size: 12px; line-height: 18px; color: var(--muted); margin: 4px 2px 12px; }
 .list-title { margin: 20px 0 8px; }
 .search input { width: 100%; height: var(--h-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 14px; font: inherit; background: var(--surface); margin: 4px 0 0; }
@@ -168,16 +171,16 @@ button { font: inherit; cursor: pointer; }
 /* 입력 */
 .field { margin: 12px 0; }
 .field label { display: block; font-size: 13px; font-weight: 600; color: #405160; margin-bottom: 6px; }
-.req { color: var(--negative); }
+.req { color: var(--danger); }
 .input-wrap { position: relative; }
 .field input { width: 100%; height: var(--h-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 14px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
 .field input.num { text-align: right; padding-right: 36px; font-variant-numeric: tabular-nums; }
 .field input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px #2f6fed33; }
-.field.has-error input { border-color: var(--negative); }
+.field.has-error input { border-color: var(--danger); }
 .suffix { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
-.field-error { color: var(--negative); font-size: 12px; line-height: 18px; margin: 6px 0 0; }
+.field-error { color: var(--danger); font-size: 12px; line-height: 18px; margin: 6px 0 0; }
 .field-hint { color: var(--muted); font-size: 12px; line-height: 18px; margin: 6px 0 0; }
-.form-error { color: var(--negative); font-size: 13px; margin: 8px 0 0; }
+.form-error { color: var(--danger); font-size: 13px; margin: 8px 0 0; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .segment { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; background: var(--bg); border-radius: 12px; margin-bottom: 4px; }
 .segment button { height: 40px; border: 0; border-radius: 9px; background: none; color: var(--muted); font-weight: 700; }
@@ -198,7 +201,7 @@ button { font: inherit; cursor: pointer; }
 .confirm-msg { margin: 4px 0 12px; line-height: 22px; }
 
 .toast { position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; background: var(--text); color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; }
-.banner-error { background: #fbecec; color: var(--negative); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13px; margin-bottom: var(--space-card); }
+.banner-error { background: #fbecec; color: var(--danger); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13px; margin-bottom: var(--space-card); }
 
 @media (min-width: 600px) {
   .overlay { align-items: center; padding: 24px; }
@@ -247,7 +250,7 @@ button { font: inherit; cursor: pointer; }
 .pill-ok { background: #e7f4ee; color: var(--positive); }
 .btn-row { display: flex; gap: 8px; margin-top: 12px; }
 .btn-row .btn { flex: 1; height: var(--h-input); }
-.danger-text { color: var(--negative) !important; }
+.danger-text { color: var(--danger) !important; }
 .check { display: flex; align-items: center; gap: 10px; min-height: var(--h-btn); font-size: 14px; }
 .check input { width: 20px; height: 20px; accent-color: var(--navy); flex-shrink: 0; }
 .sub-title { font-size: 14px; font-weight: 700; color: var(--navy); margin: 16px 0 4px; }
@@ -288,7 +291,7 @@ details.engine summary::-webkit-details-marker { display: none; }
 details.engine summary .section-title { margin: 0; }
 details.engine[open] summary { margin-bottom: 8px; }
 .danger-zone { border-color: #f1d5d5; }
-.btn.danger-outline { width: 100%; height: var(--h-input); background: var(--surface); color: var(--negative); border-color: #e9b9b9; margin-top: 12px; }
+.btn.danger-outline { width: 100%; height: var(--h-input); background: var(--surface); color: var(--danger); border-color: #e9b9b9; margin-top: 12px; }
 @media (min-width: 960px) {
   .summary .metric.wide { grid-column: span 2; }
 }
@@ -317,3 +320,50 @@ details.engine[open] summary { margin-bottom: 8px; }
 .badge.ok, .pill-ok { color: #0f6b4b; }
 .stock-row.active .positive { color: #0f6b4b; }
 .stock-row.active .negative { color: #ad3838; }
+
+/* ── 디자인 개편: 증권사 앱 스타일 ── */
+body { letter-spacing: -0.2px; }
+.card { border: 0; padding: 20px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); }
+.topbar { border-bottom: 0; background: var(--bg); }
+.brand { color: var(--text); }
+.heading { font-size: 24px; line-height: 32px; font-weight: 800; color: var(--text); }
+.eyebrow { color: var(--primary); letter-spacing: 0.4px; }
+.section-title { color: var(--text); font-weight: 700; font-size: 17px; }
+.metric small { font-size: 13px; }
+.metric strong { font-size: 22px; line-height: 30px; font-weight: 800; letter-spacing: -0.6px; }
+.big-result strong { font-size: 32px; line-height: 40px; color: var(--text); }
+.btn.primary { background: var(--primary); }
+.btn.primary:active, .btn.secondary:active { transform: scale(0.98); }
+.btn.secondary { background: #f2f4f6; border-color: transparent; color: var(--text); }
+.segment { background: #eceff3; }
+.segment button.on { color: var(--text); }
+.tab.active, .side-item.active { color: var(--primary); }
+.side-item.active { background: var(--soft); }
+.sidebar { border-right: 0; }
+.tabbar { border-top: 1px solid #eef0f3; }
+.pill { background: #e9eef8; color: var(--primary); }
+.field input, .select, .search-input, .search input { background: #f9fafb; border-color: #e5e8eb; }
+.field input:focus, .select:focus, .search-input:focus { background: #fff; border-color: var(--primary); box-shadow: 0 0 0 3px #1b64da26; }
+.kv.readonly, .holding-box, .restore-preview, .preview { background: #f6f7f9; }
+.side-tag.buy { background: #fdecee; color: #b51f33; }
+.side-tag.sell { background: #e8f0fd; color: #1757bf; }
+.side-tag.opening { background: #eef1f4; color: #4e5968; }
+.stock-row.active { background: var(--soft); box-shadow: inset 3px 0 0 var(--primary); }
+.stock-row.active .positive { color: #b51f33; }
+.stock-row.active .negative { color: #1757bf; }
+.badge.ok, .pill-ok { background: #e8f0fd; color: #1757bf; }
+.badge.fail, .banner-error, .restore-preview.bad { background: #fdecee; }
+.danger-zone { border: 0; }
+.btn.danger-outline { border-color: #f3c3ca; }
+.check-value.ok { color: var(--text); }
+.link-btn { color: var(--primary); }
+.text-btn { color: var(--primary); }
+.empty-icon { background: var(--soft); color: var(--primary); }
+.impossible { background: #fff6e8; }
+.btn.secondary { background: #fff; border-color: #e5e8eb; }
+.card .btn.secondary, .modal .btn.secondary { background: #f2f4f6; border-color: transparent; }
+.stock-list, .trade-list { padding: 0 20px; }
+.stock-row:hover, .trade-row:hover { margin: 0 -20px; padding: 12px 20px; width: calc(100% + 40px); }
+@media (min-width: 1100px) {
+  .stock-row.active { margin: 0 -20px; padding: 12px 20px; width: calc(100% + 40px); }
+}
