@@ -30,7 +30,9 @@ async function call(path: string, params: Record<string, string>): Promise<Item[
   const res = await fetchWithTimeout(`${BASE}/${path}?${q}`);
   const text = await res.text();
   if (!res.ok || text.trim().startsWith('<')) {
-    if (/SERVICE_KEY|SERVICE KEY|Unauthorized|등록되지 않은/i.test(text) || res.status === 401 || res.status === 403)
+    const key = serviceKey();
+    console.error('[data.go.kr]', path, res.status, text.slice(0, 300).split(key).join('***').split(encodeURIComponent(key)).join('***'));
+    if (/SERVICE_KEY|SERVICE KEY|Unauthorized|등록되지 않은|NOT_REGISTERED|Forbidden/i.test(text) || res.status === 401 || res.status === 403)
       throw new DataGoError('공공데이터 인증키가 올바르지 않거나 이 API 활용신청이 안 되어 있습니다.');
     throw new DataGoError('공공데이터 서버 응답이 올바르지 않습니다. 잠시 후 다시 시도해 주세요.');
   }
