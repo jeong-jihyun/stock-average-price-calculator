@@ -25,6 +25,7 @@ function Shell() {
   const { loadError, toast } = useStore();
   const [tab, setTab] = useState<Tab>('stocks');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [calcStockId, setCalcStockId] = useState<string | null>(null);
 
   const go = (t: Tab) => {
     setTab(t);
@@ -72,9 +73,13 @@ function Shell() {
                 setSelectedId(id);
                 window.scrollTo(0, 0);
               }}
+              onCalc={(id) => {
+                setCalcStockId(id);
+                go('calc');
+              }}
             />
           )}
-          {tab === 'calc' && <CalcScreen />}
+          {tab === 'calc' && <CalcScreen key={calcStockId ?? 'none'} initialStockId={calcStockId} />}
           {tab === 'data' && <DataScreen />}
           <p className="disclaimer">입력값 기준 계산 결과이며 투자 권유 또는 세금 신고용 계산이 아닙니다.</p>
         </main>

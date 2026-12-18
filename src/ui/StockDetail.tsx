@@ -11,7 +11,7 @@ import { StockForm } from './StockForm';
 import { Metric } from './StocksScreen';
 import { TradeForm } from './TradeForm';
 
-export function StockDetail({ view, onBack }: { view: StockView; onBack: () => void }) {
+export function StockDetail({ view, onBack, onCalc }: { view: StockView; onBack: () => void; onCalc: () => void }) {
   const { data, apply, showToast } = useStore();
   const { stock, position: p, unrealized: u } = view;
   const [tradeForm, setTradeForm] = useState<{ side: Side; trade?: Trade } | null>(null);
@@ -112,6 +112,11 @@ export function StockDetail({ view, onBack }: { view: StockView; onBack: () => v
           매도 기록
         </button>
       </div>
+      {p.quantity > 0 && (
+        <button className="btn link-btn" onClick={onCalc}>
+          이 종목으로 추가 매수·목표 평단 계산 ›
+        </button>
+      )}
 
       {trades.length === 0 ? (
         <p className="card muted">첫 매수 기록을 입력해 주세요. 여러 번 나눠 산 경우 체결별로 입력하면 정확해요.</p>

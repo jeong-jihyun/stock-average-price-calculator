@@ -210,3 +210,25 @@ button { font: inherit; cursor: pointer; }
 }
 .detail-head { align-items: center; }
 .detail-head .btn.compact { margin-top: 0; }
+
+/* ── 3단계: 계산 ── */
+.tabs2 { margin-bottom: var(--space-card); }
+.select { width: 100%; height: var(--h-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 14px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+.select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px #2f6fed33; }
+.kv.readonly { background: var(--bg); border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 0; }
+.result-card .kv { margin-top: 12px; }
+.big-result { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.big-result small { display: block; font-size: 12px; color: var(--muted); }
+.big-result strong { display: block; font-size: 28px; line-height: 36px; font-weight: 800; color: var(--navy); letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
+.impossible { background: #fbf3e8; border-radius: var(--radius-sm); padding: 14px; margin-top: 8px; }
+.impossible strong { display: block; color: #8a5a12; margin-bottom: 4px; }
+.impossible p { margin: 0; line-height: 21px; }
+.impossible .small { color: var(--muted); margin-top: 6px; }
+.result-note { margin: 12px 0 0; }
+.link-btn { width: 100%; background: none; color: var(--navy); font-weight: 600; min-height: var(--h-btn); margin: -4px 0 8px; }
+@media (min-width: 960px) {
+  .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-card); align-items: start; }
+  .calc-grid .result-card { position: sticky; top: 32px; }
+}
+.result-card .note { margin-left: 0; margin-right: 0; }
+.tabs2 { background: var(--soft); }

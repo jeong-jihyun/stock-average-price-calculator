@@ -6,7 +6,7 @@ import { Icon } from './Icon';
 import { StockDetail } from './StockDetail';
 import { StockForm } from './StockForm';
 
-export function StocksScreen({ selectedId, onSelect }: { selectedId: string | null; onSelect: (id: string | null) => void }) {
+export function StocksScreen({ selectedId, onSelect, onCalc }: { selectedId: string | null; onSelect: (id: string | null) => void; onCalc: (id: string) => void }) {
   const { data } = useStore();
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState('');
@@ -18,7 +18,7 @@ export function StocksScreen({ selectedId, onSelect }: { selectedId: string | nu
   const q = query.trim().toLowerCase();
   const filtered = q ? views.filter((v) => v.stock.name.toLowerCase().includes(q) || (v.stock.code ?? '').toLowerCase().includes(q)) : views;
 
-  if (selected) return <StockDetail key={selected.stock.id} view={selected} onBack={() => onSelect(null)} />;
+  if (selected) return <StockDetail key={selected.stock.id} view={selected} onBack={() => onSelect(null)} onCalc={() => onCalc(selected.stock.id)} />;
 
   return (
     <section>
