@@ -268,3 +268,28 @@ button { font: inherit; cursor: pointer; }
 }
 .grid2 > *, .grid3 > * { min-width: 0; }
 .field input[type='date'] { min-width: 0; display: block; -webkit-appearance: none; appearance: none; font-size: 15px; padding: 0 10px; }
+
+/* ── 5단계: 기록 관리 ── */
+.metric.wide { grid-column: span 2; }
+.small-strong { font-size: 15px !important; }
+.action-list { display: flex; flex-direction: column; }
+.action-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+.action-item:first-child { border-top: 0; padding-top: 4px; }
+.action-item strong { font-size: 14px; }
+.action-item p { margin: 2px 0 0; }
+.action-item .btn { flex-shrink: 0; min-width: 96px; width: auto; height: var(--h-btn); }
+.file-btn { width: 100%; height: var(--h-input); margin-top: 12px; cursor: pointer; }
+.restore-preview { margin-top: 12px; padding: 14px; border-radius: var(--radius-sm); background: var(--bg); }
+.restore-preview > small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.restore-preview.bad { background: #fbecec; }
+.err-list { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 20px; }
+details.engine summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; list-style: none; min-height: 32px; }
+details.engine summary::-webkit-details-marker { display: none; }
+details.engine summary .section-title { margin: 0; }
+details.engine[open] summary { margin-bottom: 8px; }
+.danger-zone { border-color: #f1d5d5; }
+.btn.danger-outline { width: 100%; height: var(--h-input); background: var(--surface); color: var(--negative); border-color: #e9b9b9; margin-top: 12px; }
+@media (min-width: 960px) {
+  .summary .metric.wide { grid-column: span 2; }
+}
+.card .note { margin-left: 0; margin-right: 0; }
