@@ -9,6 +9,10 @@ export interface Stock {
   memo?: string;
   currentPrice?: number;
   currentPriceUpdatedAt?: string; // ISO 일시
+  /** AUTO: 공공데이터 전일 종가, MANUAL: 직접 입력 */
+  priceSource?: 'AUTO' | 'MANUAL';
+  /** 자동 시세의 기준일 (YYYY-MM-DD) */
+  priceBaseDate?: string;
 }
 
 export interface Trade {
@@ -20,6 +24,10 @@ export interface Trade {
   price: number;
   quantity: number; // 소수점 주식 허용
   fee: number;
+  /** KIS: 한국투자증권 연동으로 가져온 거래 */
+  source?: 'MANUAL' | 'KIS';
+  /** 연동 원본 체결 ID (중복 가져오기 방지) */
+  externalId?: string;
 }
 
 export interface AppData {

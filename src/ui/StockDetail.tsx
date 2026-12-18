@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { sortTrades } from '../core/calc';
 import { qty, signedPct, signedWon, tone, won } from '../core/format';
 import type { StockView } from '../core/portfolio';
@@ -12,7 +12,7 @@ import { Metric } from './StocksScreen';
 import { TradeForm } from './TradeForm';
 
 export function StockDetail({ view, onBack, onCalc }: { view: StockView; onBack: () => void; onCalc: () => void }) {
-  const { data, apply, showToast } = useStore();
+  const { data, apply, showToast, refreshQuotes, quotesLoading } = useStore();
   const { stock, position: p, unrealized: u } = view;
   const [tradeForm, setTradeForm] = useState<{ side: Side; trade?: Trade } | null>(null);
   const [editing, setEditing] = useState(false);
@@ -36,6 +36,15 @@ export function StockDetail({ view, onBack, onCalc }: { view: StockView; onBack:
     setPriceErr(e);
     if (!e) showToast('현재가를 저장했어요');
   };
+
+  const loadClose = async () => {
+    const msg = await refreshQuotes({ stockIds: [stock.id], force: true });
+    showToast(msg);
+  };
+  // 자동 시세가 새로 들어오면 입력칸도 맞춘다
+  useEffect(() => {
+    if (stock.priceSource === 'AUTO' && stock.currentPrice != null) setPriceText(String(stock.currentPrice));
+  }, [stock.priceSource, stock.currentPrice, stock.currentPriceUpdatedAt]);
 
   const updatedAt = stock.currentPriceUpdatedAt ? new Date(stock.currentPriceUpdatedAt).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' }) : null;
 
@@ -81,12 +90,23 @@ export function StockDetail({ view, onBack, onCalc }: { view: StockView; onBack:
             }}
             error={priceErr}
             placeholder="예: 11000"
-            hint={updatedAt ? `${updatedAt} 입력 · 실제 시세와 연동되지 않아요` : '실제 시세와 연동되지 않아요'}
+            hint={
+              stock.priceSource === 'AUTO' && stock.priceBaseDate
+                ? `${stock.priceBaseDate} 종가 자동 · 실시간 시세가 아니에요`
+                : updatedAt
+                  ? `${updatedAt} 직접 입력 · 실시간 시세가 아니에요`
+                  : '직접 입력하거나 전일 종가를 불러오세요'
+            }
           />
           <button type="submit" className="btn secondary price-save">
             저장
           </button>
         </form>
+        {stock.code && (
+          <button type="button" className="btn link-btn inline" onClick={loadClose} disabled={quotesLoading}>
+            {quotesLoading ? '불러오는 중…' : '전일 종가 불러오기'}
+          </button>
+        )}
         {u.status === 'OK' ? (
           <dl className="kv result-kv">
             <dt>평가금액</dt>

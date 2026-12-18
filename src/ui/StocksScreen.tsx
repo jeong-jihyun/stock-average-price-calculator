@@ -7,7 +7,7 @@ import { StockDetail } from './StockDetail';
 import { StockForm } from './StockForm';
 
 export function StocksScreen({ selectedId, onSelect, onCalc }: { selectedId: string | null; onSelect: (id: string | null) => void; onCalc: (id: string) => void }) {
-  const { data } = useStore();
+  const { data, refreshQuotes, quotesLoading, showToast } = useStore();
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState('');
 
@@ -75,7 +75,14 @@ export function StocksScreen({ selectedId, onSelect, onCalc }: { selectedId: str
               <input id="stock-search" type="search" placeholder="종목명·코드 검색" value={query} onChange={(e) => setQuery(e.target.value)} />
             </div>
           )}
-          <h2 className="section-title list-title">종목 {filtered.length}개</h2>
+          <div className="row-between list-title">
+            <h2 className="section-title">종목 {filtered.length}개</h2>
+            {views.some((v) => v.stock.code) && (
+              <button className="btn text-btn" disabled={quotesLoading} onClick={async () => showToast(await refreshQuotes())}>
+                {quotesLoading ? '불러오는 중…' : '현재가 새로고침'}
+              </button>
+            )}
+          </div>
           {filtered.length === 0 ? (
             <p className="muted card">‘{query}’에 맞는 종목이 없어요.</p>
           ) : (
@@ -85,7 +92,7 @@ export function StocksScreen({ selectedId, onSelect, onCalc }: { selectedId: str
               ))}
             </ul>
           )}
-          <p className="note">평가손익은 직접 입력한 현재가 기준이며 실제 시세와 연동되지 않습니다.</p>
+          <p className="note">평가손익은 공공데이터 전일 종가 또는 직접 입력한 현재가 기준이며 실시간 시세가 아닙니다.</p>
         </>
       )}
 

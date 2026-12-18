@@ -41,6 +41,7 @@ export function validateData(raw: unknown): string[] {
   });
 
   const tradeIds = new Set<string>();
+  const externalIds = new Set<string>();
   d.trades.forEach((t, i) => {
     const n = `${i + 1}번째 거래`;
     if (!t || typeof t.id !== 'string' || !t.id) return errors.push(`${n}의 ID가 없습니다.`);
@@ -53,6 +54,10 @@ export function validateData(raw: unknown): string[] {
     if (!(isNum(t.quantity) && t.quantity > 0)) errors.push(`${n}의 수량이 올바르지 않습니다.`);
     if (!(isNum(t.fee) && t.fee >= 0)) errors.push(`${n}의 수수료가 올바르지 않습니다.`);
     if (!isNum(t.sequence)) errors.push(`${n}의 순서 값이 없습니다.`);
+    if (t.externalId != null) {
+      if (externalIds.has(t.externalId)) errors.push(`같은 연동 체결이 두 번 등록되어 있습니다.`);
+      externalIds.add(t.externalId);
+    }
   });
 
   if (errors.length === 0) {
@@ -119,10 +124,23 @@ export function setCurrentPrice(d: AppData, id: string, price: number | undefine
     stocks: d.stocks.map((s) =>
       s.id === id
         ? price == null
-          ? { ...s, currentPrice: undefined, currentPriceUpdatedAt: undefined }
-          : { ...s, currentPrice: price, currentPriceUpdatedAt: new Date().toISOString() }
+          ? { ...s, currentPrice: undefined, currentPriceUpdatedAt: undefined, priceSource: undefined, priceBaseDate: undefined }
+          : { ...s, currentPrice: price, currentPriceUpdatedAt: new Date().toISOString(), priceSource: 'MANUAL' as const, priceBaseDate: undefined }
         : s,
     ),
+  });
+}
+
+/** 자동 시세(전일 종가) 일괄 반영. 종목코드로 매칭한다. */
+export function applyQuotes(d: AppData, quotes: { code: string; close: number; baseDate: string }[]): AppData {
+  const byCode = new Map(quotes.map((q) => [q.code, q]));
+  const now = new Date().toISOString();
+  return touch({
+    ...d,
+    stocks: d.stocks.map((s) => {
+      const q = s.code ? byCode.get(s.code) : undefined;
+      return q && q.close > 0 ? { ...s, currentPrice: q.close, currentPriceUpdatedAt: now, priceSource: 'AUTO' as const, priceBaseDate: q.baseDate } : s;
+    }),
   });
 }
 

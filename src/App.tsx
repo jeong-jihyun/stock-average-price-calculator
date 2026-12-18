@@ -3,13 +3,15 @@ import { StoreProvider, useStore } from './useAppData';
 import { StocksScreen } from './ui/StocksScreen';
 import { CalcScreen } from './ui/CalcScreen';
 import { DataScreen } from './ui/DataScreen';
+import { KisScreen } from './ui/KisScreen';
 import { Icon, type IconName } from './ui/Icon';
 
-type Tab = 'stocks' | 'calc' | 'data';
+type Tab = 'stocks' | 'calc' | 'connect' | 'data';
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'stocks', label: '종목', icon: 'list' },
   { id: 'calc', label: '계산', icon: 'calc' },
+  { id: 'connect', label: '연동', icon: 'link' },
   { id: 'data', label: '데이터', icon: 'data' },
 ];
 
@@ -48,7 +50,7 @@ function Shell() {
             </button>
           ))}
         </nav>
-        <p className="side-note">이 기기에만 저장됩니다. 서버로 전송하지 않습니다.</p>
+        <p className="side-note">거래 기록은 이 기기에만 저장됩니다. 서버에는 보관하지 않습니다.</p>
       </aside>
 
       <div className="content">
@@ -80,6 +82,7 @@ function Shell() {
             />
           )}
           {tab === 'calc' && <CalcScreen key={calcStockId ?? 'none'} initialStockId={calcStockId} />}
+          {tab === 'connect' && <KisScreen onDone={() => go('stocks')} />}
           {tab === 'data' && <DataScreen />}
           <p className="disclaimer">입력값 기준 계산 결과이며 투자 권유 또는 세금 신고용 계산이 아닙니다.</p>
         </main>
