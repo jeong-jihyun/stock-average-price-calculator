@@ -1,10 +1,23 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { qty, signedPct, signedWon, tone, won } from '../core/format';
 import { buildViews, summarize, type StockView } from '../core/portfolio';
 import { useStore } from '../useAppData';
 import { Icon } from './Icon';
 import { StockDetail } from './StockDetail';
 import { StockForm } from './StockForm';
+
+/** PC 넓은 화면(1100px 이상)에서는 목록과 상세를 나란히 보여준다 */
+function useWide(): boolean {
+  const q = '(min-width: 1100px)';
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setWide(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return wide;
+}
 
 export function StocksScreen({ selectedId, onSelect, onCalc }: { selectedId: string | null; onSelect: (id: string | null) => void; onCalc: (id: string) => void }) {
   const { data, refreshQuotes, quotesLoading, showToast } = useStore();
@@ -13,14 +26,17 @@ export function StocksScreen({ selectedId, onSelect, onCalc }: { selectedId: str
 
   const views = useMemo(() => buildViews(data), [data]);
   const sum = useMemo(() => summarize(views), [views]);
-  const selected = views.find((v) => v.stock.id === selectedId);
+  const wide = useWide();
+  // 넓은 화면에서는 선택이 없으면 첫 종목을 오른쪽에 보여준다
+  const selected = views.find((v) => v.stock.id === selectedId) ?? (wide ? views[0] : undefined);
 
   const q = query.trim().toLowerCase();
   const filtered = q ? views.filter((v) => v.stock.name.toLowerCase().includes(q) || (v.stock.code ?? '').toLowerCase().includes(q)) : views;
 
-  if (selected) return <StockDetail key={selected.stock.id} view={selected} onBack={() => onSelect(null)} onCalc={() => onCalc(selected.stock.id)} />;
+  const detail = selected ? <StockDetail key={selected.stock.id} view={selected} onBack={() => onSelect(null)} onCalc={() => onCalc(selected.stock.id)} /> : null;
+  if (!wide && detail) return detail;
 
-  return (
+  const list = (
     <section>
       <div className="row-between head-row">
         <div>
@@ -42,7 +58,9 @@ export function StocksScreen({ selectedId, onSelect, onCalc }: { selectedId: str
           value={sum.unrealizedPnl == null ? '—' : signedWon(sum.unrealizedPnl)}
           tone={sum.unrealizedPnl == null ? undefined : tone(sum.unrealizedPnl)}
           hint={
-            sum.unrealizedPnl == null
+            sum.holdingCount === 0
+              ? '보유 종목 없음'
+              : sum.unrealizedPnl == null
               ? '현재가 미입력'
               : sum.missingPriceCount > 0
                 ? `${sum.missingPriceCount}개 종목 현재가 미입력 제외`
@@ -88,7 +106,7 @@ export function StocksScreen({ selectedId, onSelect, onCalc }: { selectedId: str
           ) : (
             <ul className="card stock-list">
               {filtered.map((v) => (
-                <StockRow key={v.stock.id} v={v} onClick={() => onSelect(v.stock.id)} />
+                <StockRow key={v.stock.id} v={v} active={wide && selected?.stock.id === v.stock.id} onClick={() => onSelect(v.stock.id)} />
               ))}
             </ul>
           )}
@@ -99,13 +117,21 @@ export function StocksScreen({ selectedId, onSelect, onCalc }: { selectedId: str
       {adding && <StockForm onClose={() => setAdding(false)} onSaved={(id) => onSelect(id)} />}
     </section>
   );
+
+  if (!wide || views.length === 0) return list;
+  return (
+    <div className="split">
+      <div className="split-list">{list}</div>
+      <div className="split-detail">{detail}</div>
+    </div>
+  );
 }
 
-function StockRow({ v, onClick }: { v: StockView; onClick: () => void }) {
+function StockRow({ v, onClick, active }: { v: StockView; onClick: () => void; active?: boolean }) {
   const { stock, position: p, unrealized: u } = v;
   return (
     <li>
-      <button className="stock-row" onClick={onClick}>
+      <button className={'stock-row' + (active ? ' active' : '')} onClick={onClick} aria-current={active ? 'true' : undefined}>
         <div className="stock-main">
           <div className="ticker">
             <span className="ticker-name">{stock.name}</span>

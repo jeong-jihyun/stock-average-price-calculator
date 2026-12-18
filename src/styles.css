@@ -6,7 +6,7 @@
   --bg: #f4f7fa;
   --surface: #ffffff;
   --text: #17212b;
-  --muted: #687786;
+  --muted: #566574;
   --border: #e1e7ed;
   --focus: #2f6fed;
   --soft: #eef3f7;
@@ -302,3 +302,18 @@ details.engine[open] summary { margin-bottom: 8px; }
 .small-seg { margin: 4px 0 0; }
 .small-seg button { height: 36px; font-size: 13px; }
 .save-holding { width: 100%; height: var(--h-input); margin-top: 12px; }
+
+/* ── 6단계: PC 넓은 화면 2단 (목록 + 상세) ── */
+@media (min-width: 1100px) {
+  .main { max-width: 1240px; }
+  .split { display: grid; grid-template-columns: minmax(340px, 400px) 1fr; gap: 24px; align-items: start; }
+  .split-list { position: sticky; top: 32px; }
+  .split-list .summary { grid-template-columns: 1fr 1fr; }
+  .split-detail .back { display: none; }
+  .split-detail .heading { margin-top: 0; }
+  .stock-row.active { background: var(--soft); margin: 0 -16px; padding: 12px 16px; width: calc(100% + 32px); box-shadow: inset 3px 0 0 var(--navy); }
+  .calc-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.badge.ok, .pill-ok { color: #0f6b4b; }
+.stock-row.active .positive { color: #0f6b4b; }
+.stock-row.active .negative { color: #ad3838; }
