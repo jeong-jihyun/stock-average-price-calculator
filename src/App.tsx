@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { StoreProvider, useStore } from './useAppData';
 import { StocksScreen } from './ui/StocksScreen';
 import { CalcScreen } from './ui/CalcScreen';
 import { DataScreen } from './ui/DataScreen';
@@ -13,10 +14,21 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
 ];
 
 export default function App() {
+  return (
+    <StoreProvider>
+      <Shell />
+    </StoreProvider>
+  );
+}
+
+function Shell() {
+  const { loadError, toast } = useStore();
   const [tab, setTab] = useState<Tab>('stocks');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const go = (t: Tab) => {
     setTab(t);
+    if (t === 'stocks') setSelectedId(null);
     window.scrollTo(0, 0);
   };
 
@@ -48,12 +60,31 @@ export default function App() {
         </header>
 
         <main className="main">
-          {tab === 'stocks' && <StocksScreen />}
+          {loadError && (
+            <div className="banner-error" role="alert">
+              {loadError}
+            </div>
+          )}
+          {tab === 'stocks' && (
+            <StocksScreen
+              selectedId={selectedId}
+              onSelect={(id) => {
+                setSelectedId(id);
+                window.scrollTo(0, 0);
+              }}
+            />
+          )}
           {tab === 'calc' && <CalcScreen />}
           {tab === 'data' && <DataScreen />}
           <p className="disclaimer">입력값 기준 계산 결과이며 투자 권유 또는 세금 신고용 계산이 아닙니다.</p>
         </main>
       </div>
+
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
 
       <nav className="tabbar" aria-label="주요 메뉴">
         {TABS.map((t) => (
