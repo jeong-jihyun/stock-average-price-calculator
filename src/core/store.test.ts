@@ -79,3 +79,15 @@ describe('store', () => {
     expect(loadData(s).error).toBeTruthy();
   });
 });
+
+describe('보유 현황으로 시작', () => {
+  it('수량·평단 한 번 입력으로 평단 그대로', async () => {
+    const { addStockWithHolding } = await import('./store');
+    const { calculatePosition } = await import('./calc');
+    const { data, stock } = addStockWithHolding(emptyData(), { name: '테스트' }, { quantity: 30, average: 9000 });
+    const p = calculatePosition(data.trades.filter((t) => t.stockId === stock.id));
+    expect(p.quantity).toBe(30);
+    expect(p.averageCost).toBe(9000);
+    expect(data.trades[0].source).toBe('OPENING');
+  });
+});

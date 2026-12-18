@@ -4,11 +4,12 @@ import { qty, signedWon, won } from '../core/format';
 import { buildViews } from '../core/portfolio';
 import { useStore } from '../useAppData';
 import { Field, parseNum } from './common';
+import { StockForm } from './StockForm';
 
 type Mode = 'buy' | 'target';
 const MANUAL = '__manual__';
 
-export function CalcScreen({ initialStockId }: { initialStockId?: string | null }) {
+export function CalcScreen({ initialStockId, onSaved }: { initialStockId?: string | null; onSaved?: (id: string) => void }) {
   const { data } = useStore();
   const views = useMemo(() => buildViews(data).filter((v) => v.position.quantity > QTY_EPSILON), [data]);
 
@@ -24,6 +25,9 @@ export function CalcScreen({ initialStockId }: { initialStockId?: string | null 
   const [quantity, setQuantity] = useState('');
   const [fee, setFee] = useState('0');
   const [target, setTarget] = useState('');
+  const [byAmount, setByAmount] = useState(false);
+  const [amount, setAmount] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const view = views.find((v) => v.stock.id === sel);
   const nq = parseNum(mQty);
@@ -44,12 +48,20 @@ export function CalcScreen({ initialStockId }: { initialStockId?: string | null 
         : null;
 
   const p = parseNum(price);
-  const q = parseNum(quantity);
+  const amt = parseNum(amount);
+  // 금액 입력이면 (금액 − 수수료) ÷ 가격을 정수 주로 내림
+  const amountQty = byAmount && p != null && p > 0 && amt != null && amt > 0 ? Math.floor(Math.max(0, amt - (parseNum(fee) ?? 0)) / p) : null;
+  const q = byAmount ? (amountQty && amountQty > 0 ? amountQty : amount === '' ? null : NaN) : parseNum(quantity);
   const f = parseNum(fee);
   const t = parseNum(target);
   const posErr = (v: number | null, raw: string) => (raw === '' ? null : v == null || Number.isNaN(v) || v <= 0 ? '0보다 큰 숫자를 입력해 주세요.' : null);
   const feeErr = f == null ? '없으면 0을 입력해 주세요.' : Number.isNaN(f) || f < 0 ? '0 이상으로 입력해 주세요.' : null;
-  const errs = { price: posErr(p, price), qty: posErr(q, quantity), target: posErr(t, target), fee: feeErr };
+  const errs = {
+    price: posErr(p, price),
+    qty: byAmount ? (amount !== '' && amountQty === 0 ? '이 금액으로는 1주도 살 수 없어요.' : posErr(amt, amount)) : posErr(q, quantity),
+    target: posErr(t, target),
+    fee: feeErr,
+  };
 
   const buyResult = useMemo(() => {
     if (mode !== 'buy' || !base || errs.price || errs.qty || errs.fee || p == null || q == null) return null;
@@ -63,8 +75,8 @@ export function CalcScreen({ initialStockId }: { initialStockId?: string | null 
 
   return (
     <section>
-      <div className="eyebrow">SIMULATOR</div>
-      <h1 className="heading">추가 매수 · 목표 평단</h1>
+      <div className="eyebrow">QUICK CALC</div>
+      <h1 className="heading">평단 계산</h1>
 
       <div className="segment tabs2" role="tablist" aria-label="계산 종류">
         <button role="tab" aria-selected={mode === 'buy'} className={mode === 'buy' ? 'on' : ''} onClick={() => setMode('buy')}>
@@ -87,7 +99,7 @@ export function CalcScreen({ initialStockId }: { initialStockId?: string | null 
                     {v.stock.name}
                   </option>
                 ))}
-                <option value={MANUAL}>직접 입력 (기록 없이 계산)</option>
+                <option value={MANUAL}>직접 입력 (저장 없이 바로 계산)</option>
               </select>
             </div>
             {view ? (
@@ -105,7 +117,7 @@ export function CalcScreen({ initialStockId }: { initialStockId?: string | null 
                 <Field label="현재 평단" numeric suffix="원" value={mAvg} onChange={setMAvg} error={manualErr.avg} placeholder="0" hint="수수료 포함 평단" />
               </div>
             )}
-            {views.length === 0 && <p className="muted small">보유 종목이 없어 직접 입력으로 계산해요. 종목 탭에서 거래를 기록하면 여기서 고를 수 있어요.</p>}
+            {sel === MANUAL && <p className="muted small">지금 평단·수량과 살 가격만 넣으면 바로 계산돼요. 처음 사는 거면 비워 두세요.</p>}
           </div>
 
           <div className="card">
@@ -113,8 +125,23 @@ export function CalcScreen({ initialStockId }: { initialStockId?: string | null 
             {mode === 'target' && <Field label="목표 평단" numeric suffix="원" value={target} onChange={setTarget} error={errs.target} placeholder="0" />}
             <div className={mode === 'buy' ? 'grid2' : ''}>
               <Field label="예정 매수가" numeric suffix="원" value={price} onChange={setPrice} error={errs.price} placeholder="0" />
-              {mode === 'buy' && <Field label="매수 수량" numeric suffix="주" value={quantity} onChange={setQuantity} error={errs.qty} placeholder="0" />}
+              {mode === 'buy' &&
+                (byAmount ? (
+                  <Field label="매수 금액" numeric suffix="원" value={amount} onChange={setAmount} error={errs.qty} placeholder="0" hint={amountQty ? `약 ${amountQty.toLocaleString('ko-KR')}주` : undefined} />
+                ) : (
+                  <Field label="매수 수량" numeric suffix="주" value={quantity} onChange={setQuantity} error={errs.qty} placeholder="0" />
+                ))}
             </div>
+            {mode === 'buy' && (
+              <div className="segment small-seg" role="radiogroup" aria-label="입력 방식">
+                <button type="button" role="radio" aria-checked={!byAmount} className={!byAmount ? 'on' : ''} onClick={() => setByAmount(false)}>
+                  수량으로
+                </button>
+                <button type="button" role="radio" aria-checked={byAmount} className={byAmount ? 'on' : ''} onClick={() => setByAmount(true)}>
+                  금액으로
+                </button>
+              </div>
+            )}
             <Field label="예상 수수료" numeric suffix="원" value={fee} onChange={setFee} error={errs.fee} hint="총 매수 수수료(원). 평단 계산에 포함돼요." />
           </div>
         </div>
@@ -181,9 +208,21 @@ export function CalcScreen({ initialStockId }: { initialStockId?: string | null 
               <p className="note">정수 수량으로 올림해 다시 계산한 평단이라 목표와 정확히 같지 않을 수 있어요.</p>
             </>
           )}
-          <p className="note result-note">실제 거래로 저장되지 않아요. 체결 후 종목 탭에서 기록해 주세요.</p>
+          {sel === MANUAL && nq != null && nq > 0 && na != null && na > 0 ? (
+            <button className="btn secondary save-holding" onClick={() => setSaving(true)}>
+              이 보유 현황을 종목으로 저장
+            </button>
+          ) : null}
+          <p className="note result-note">계산만 하고 거래로 저장하지 않아요. 실제로 산 뒤에는 종목에서 매수 기록을 남겨 주세요.</p>
         </div>
       </div>
+      {saving && nq != null && na != null && (
+        <StockForm
+          initialHolding={{ quantity: nq, average: na }}
+          onClose={() => setSaving(false)}
+          onSaved={(id) => onSaved?.(id)}
+        />
+      )}
     </section>
   );
 }

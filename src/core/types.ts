@@ -24,8 +24,8 @@ export interface Trade {
   price: number;
   quantity: number; // 소수점 주식 허용
   fee: number;
-  /** KIS: 한국투자증권 연동으로 가져온 거래 */
-  source?: 'MANUAL' | 'KIS';
+  /** KIS: 한국투자증권 연동, OPENING: 보유 현황(수량·평단)으로 시작한 기초 잔고 */
+  source?: 'MANUAL' | 'KIS' | 'OPENING';
   /** 연동 원본 체결 ID (중복 가져오기 방지) */
   externalId?: string;
 }

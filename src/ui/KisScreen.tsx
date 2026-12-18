@@ -161,6 +161,7 @@ export function KisScreen({ onDone }: { onDone: () => void }) {
               label="계좌번호"
               required
               numeric
+              noCommas
               value={k.account}
               onChange={(v) => update({ account: v.replace(/[^\d-]/g, '') })}
               placeholder="12345678-01"

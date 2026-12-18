@@ -40,7 +40,7 @@ export function toCSV(data: AppData): string {
           cell(r?.realizedPnl),
           cell(r?.quantityAfter),
           cell(r?.averageAfter ?? undefined),
-          cell(t.source === 'KIS' ? '한투 연동' : '직접 입력'),
+          cell(t.source === 'KIS' ? '한투 연동' : t.source === 'OPENING' ? '보유 현황' : '직접 입력'),
         ].join(','),
       );
     }

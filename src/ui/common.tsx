@@ -9,6 +9,15 @@ export function parseNum(s: string): number | null {
   return Number.isFinite(n) ? n : NaN;
 }
 
+/** 입력 중 숫자에 천 단위 쉼표를 붙인다 (소수점 유지) */
+export function formatNumInput(s: string): string {
+  const t = s.replace(/[^\d.]/g, '');
+  if (!t) return '';
+  const [int, ...rest] = t.split('.');
+  const intFmt = int.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return rest.length ? `${intFmt || '0'}.${rest.join('')}` : intFmt;
+}
+
 export function Modal({ title, onClose, children, footer }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -89,6 +98,7 @@ export function Field({
   placeholder,
   maxLength,
   required,
+  noCommas,
 }: {
   label: string;
   value: string;
@@ -101,8 +111,11 @@ export function Field({
   placeholder?: string;
   maxLength?: number;
   required?: boolean;
+  /** 숫자 칸이지만 쉼표를 붙이지 않음 (계좌번호 등) */
+  noCommas?: boolean;
 }) {
   const id = useId();
+  const commas = numeric && !noCommas;
   const msgId = id + '-msg';
   return (
     <div className={'field' + (error ? ' has-error' : '')}>
@@ -116,13 +129,13 @@ export function Field({
           type={type}
           inputMode={numeric ? 'decimal' : undefined}
           autoComplete="off"
-          value={value}
+          value={commas ? formatNumInput(value) : value}
           placeholder={placeholder}
           maxLength={maxLength}
           required={required}
           aria-invalid={!!error}
           aria-describedby={error || hint ? msgId : undefined}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => onChange(commas ? formatNumInput(e.target.value) : e.target.value)}
           className={numeric ? 'num' : undefined}
         />
         {suffix && <span className="suffix">{suffix}</span>}

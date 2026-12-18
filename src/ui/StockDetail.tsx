@@ -149,7 +149,7 @@ export function StockDetail({ view, onBack, onCalc }: { view: StockView; onBack:
                 <button className="trade-row" onClick={() => setTradeForm({ side: t.side, trade: t })} aria-label={`${t.date} ${t.side === 'BUY' ? '매수' : '매도'} 거래 수정`}>
                   <div className="trade-main">
                     <div className="trade-top">
-                      <span className={'side-tag ' + (t.side === 'BUY' ? 'buy' : 'sell')}>{t.side === 'BUY' ? '매수' : '매도'}</span>
+                      <span className={'side-tag ' + (t.source === 'OPENING' ? 'opening' : t.side === 'BUY' ? 'buy' : 'sell')}>{t.source === 'OPENING' ? '보유 현황' : t.side === 'BUY' ? '매수' : '매도'}</span>
                       <span className="trade-date">{t.date}</span>
                     </div>
                     <div className="detail">

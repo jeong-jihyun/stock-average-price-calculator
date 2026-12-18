@@ -9,8 +9,8 @@ import { Icon, type IconName } from './ui/Icon';
 type Tab = 'stocks' | 'calc' | 'connect' | 'data';
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
-  { id: 'stocks', label: '종목', icon: 'list' },
   { id: 'calc', label: '계산', icon: 'calc' },
+  { id: 'stocks', label: '종목', icon: 'list' },
   { id: 'connect', label: '연동', icon: 'link' },
   { id: 'data', label: '데이터', icon: 'data' },
 ];
@@ -24,8 +24,9 @@ export default function App() {
 }
 
 function Shell() {
-  const { loadError, toast } = useStore();
-  const [tab, setTab] = useState<Tab>('stocks');
+  const { loadError, toast, data } = useStore();
+  // 기록이 없으면 바로 계산할 수 있게 계산 화면부터 보여준다
+  const [tab, setTab] = useState<Tab>(() => (data.stocks.length ? 'stocks' : 'calc'));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [calcStockId, setCalcStockId] = useState<string | null>(null);
 
@@ -81,7 +82,17 @@ function Shell() {
               }}
             />
           )}
-          {tab === 'calc' && <CalcScreen key={calcStockId ?? 'none'} initialStockId={calcStockId} />}
+          {tab === 'calc' && (
+            <CalcScreen
+              key={calcStockId ?? 'none'}
+              initialStockId={calcStockId}
+              onSaved={(id) => {
+                setSelectedId(id);
+                setTab('stocks');
+                window.scrollTo(0, 0);
+              }}
+            />
+          )}
           {tab === 'connect' && <KisScreen onDone={() => go('stocks')} />}
           {tab === 'data' && <DataScreen />}
           <p className="disclaimer">입력값 기준 계산 결과이며 투자 권유 또는 세금 신고용 계산이 아닙니다.</p>

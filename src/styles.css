@@ -293,3 +293,12 @@ details.engine[open] summary { margin-bottom: 8px; }
   .summary .metric.wide { grid-column: span 2; }
 }
 .card .note { margin-left: 0; margin-right: 0; }
+
+/* ── 편의 개선 ── */
+.holding-box { background: var(--bg); border-radius: var(--radius-sm); padding: 12px 14px 2px; margin: 12px 0; }
+.holding-box > strong { font-size: 14px; color: var(--navy); }
+.holding-box p { margin: 2px 0 0; }
+.side-tag.opening { background: #e7f4ee; color: var(--positive); }
+.small-seg { margin: 4px 0 0; }
+.small-seg button { height: 36px; font-size: 13px; }
+.save-holding { width: 100%; height: var(--h-input); margin-top: 12px; }

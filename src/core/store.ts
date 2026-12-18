@@ -114,6 +114,22 @@ export function addStock(d: AppData, input: StockInput): { data: AppData; stock:
   return { data: touch({ ...d, stocks: [...d.stocks, stock] }), stock };
 }
 
+/** 보유 현황(수량·평단)으로 종목을 시작한다: 평단을 가격으로 한 기초 매수 1건 */
+export function addStockWithHolding(d: AppData, input: StockInput, holding?: { quantity: number; average: number; date?: string }): { data: AppData; stock: Stock } {
+  const r = addStock(d, input);
+  if (!holding || !(holding.quantity > 0) || !(holding.average > 0)) return r;
+  const data = upsertTrade(r.data, {
+    stockId: r.stock.id,
+    date: holding.date ?? todayLocal(),
+    side: 'BUY',
+    price: holding.average,
+    quantity: holding.quantity,
+    fee: 0,
+    source: 'OPENING',
+  });
+  return { data, stock: r.stock };
+}
+
 export function updateStock(d: AppData, id: string, patch: Partial<Omit<Stock, 'id'>>): AppData {
   return touch({ ...d, stocks: d.stocks.map((s) => (s.id === id ? { ...s, ...clean(patch) } : s)) });
 }
